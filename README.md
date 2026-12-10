@@ -1,23 +1,35 @@
-# Pocket PC
+# Pocket PC 3.1
 
-A mobile-first desktop environment simulation designed for Android phones and modern browsers.
+A mobile-first desktop environment simulation for Android phones and modern browsers. Pocket PC gives you a familiar desktop workspace, app launcher, taskbar, draggable windows and a set of built-in productivity and creative tools.
 
 ## Run
-Open `index.html` or serve this folder from a static HTTPS host. For PWA installation, use your browser's **Add to Home screen / Install app** option.
 
-## Included
-- Desktop wallpaper, shortcuts, taskbar and app launcher
-- Quick settings panel and brightness control
-- Movable, minimizable, maximizable and closable app windows
-- File Explorer demo with local import listing
-- Browser launcher, Notes with localStorage persistence, Calculator and Terminal
-- Calendar, Gallery starter, Settings and Code Studio with local save/run
+Open `index.html`, or serve this folder from a static HTTPS host. For an app-like experience, use your mobile browser's **Add to Home screen / Install app** option.
 
-## Limitations
-Pocket PC is a browser-based desktop simulation, not a replacement for Android, Windows or Linux. Browser security prevents arbitrary access to phone storage, native desktop program execution and direct hardware control. Wi-Fi/Bluetooth tiles are visual toggles. External websites open in a separate browser tab. Code Studio executes JavaScript locally in the page context and should only run code you trust.
+## Apps and features
+
+- **Desktop:** wallpaper, desktop shortcuts, app launcher, taskbar, quick settings, brightness control and movable, minimizable, maximizable and closable app windows.
+- **File Explorer / Virtual Drive:** create folders and text files, import files from your device, search the current folder, rename, delete, open and download files. File contents and folders are stored in the browser using IndexedDB.
+- **Backup:** File Explorer can export the virtual drive as a JSON backup (up to 25 MB per export).
+- **Text Editor:** edit and save text files in the virtual drive.
+- **Media Player:** open locally imported images, audio and video files.
+- **Paint:** draw with touch or mouse and save PNG artwork into the Pictures folder.
+- **Notes, Documents and To-do:** local notes, saved documents and a persistent task list.
+- **Calculator, Calendar, Focus Timer and System Info.**
+- **Terminal:** basic virtual-drive commands such as `ls`, `pwd`, `cd`, `mkdir`, `touch` and `cat`.
+- **Code Studio:** saves JavaScript locally and runs it in a short-lived Web Worker. The worker has no DOM access; common network and persistent-storage APIs are disabled, and runs are stopped after three seconds.
+
+## Storage and privacy
+
+The virtual drive is stored in IndexedDB for the current browser and website origin. Notes, to-do items, wallpaper preference and code are stored locally in the browser as well. Clearing the browser's site data can remove these files, so export backups regularly. Imported files are not uploaded to a server by Pocket PC.
+
+## Important limitations
+
+Pocket PC is a browser-based desktop simulation, not a replacement for Android, Windows or Linux. Browser security does not permit unrestricted access to the phone's storage, native desktop program execution, or direct hardware control. Importing and exporting files must happen through the browser's file picker and download system. Wi-Fi and Bluetooth quick-setting tiles are visual toggles, not controls for the phone radios. External websites open in a separate browser tab. Code Studio is a lightweight JavaScript sandbox, not a full operating-system shell or secure environment for untrusted code.
 
 ## Roadmap
-- Persistent virtual filesystem with import/export
-- IndexedDB-backed files and projects
-- Sandboxed code preview and window snapping
+
+- Restore virtual-drive backups from JSON
+- Sandboxed HTML/CSS/JS preview projects
+- Window snapping and multi-window workspace improvements
 - Optional Android packaging with Capacitor or a native Kotlin shell
