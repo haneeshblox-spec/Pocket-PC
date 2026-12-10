@@ -152,7 +152,7 @@ async function ppFsInit(){
         {id:"/Downloads",parent:"/",name:"Downloads",kind:"folder",updated:now},
         {id:"/Pictures",parent:"/",name:"Pictures",kind:"folder",updated:now},
         {id:"/Desktop",parent:"/",name:"Desktop",kind:"folder",updated:now},
-        {id:"/Documents/Welcome.txt",parent:"/Documents",name:"Welcome.txt",kind:"file",mime:"text/plain",size:110,blob:new Blob(["Welcome to Pocket PC 3.1!\\n\\nThis is your virtual drive. Create folders, write documents, import files, and keep your work here.\\n\\nYour files are stored in this browser on this device."],{type:"text/plain"}),updated:now}
+        {id:"/Documents/Welcome.txt",parent:"/Documents",name:"Welcome.txt",kind:"file",mime:"text/plain",size:110,blob:new Blob(["Welcome to Pocket PC 3.1!\n\nThis is your virtual drive. Create folders, write documents, import files, and keep your work here.\n\nYour files are stored in this browser on this device."],{type:"text/plain"}),updated:now}
       ];
       for(const item of defaults)await ppFsPut(item);
     }
@@ -175,7 +175,7 @@ function ppFsRenderListing(query){
     const folder=item.kind==="folder";
     const icon=folder?"📁":(item.mime&&item.mime.startsWith("image/")?"🖼️":item.mime&&item.mime.startsWith("audio/")?"🎵":item.mime&&item.mime.startsWith("video/")?"🎬":(/\.(html?|css|js|json)$/i.test(item.name)?"💻":(/\.(pdf|docx?)$/i.test(item.name)?"📕":"📄")));
     const size=folder?"Folder":ppFsSize(item.size||0);
-    return '<div class="ppfs-row"><button class="ppfs-open" onclick="ppFsOpen(\\''+id+'\\')"><span class="ppfs-icon">'+icon+'</span><span class="ppfs-name">'+esc(item.name)+'</span><small>'+size+'</small></button><div class="ppfs-actions"><button title="Rename" onclick="ppFsRenamePrompt(\\''+id+'\\')">✎</button><button title="Download" '+(folder?'disabled':'')+' onclick="ppFsDownload(\\''+id+'\\')">↓</button><button title="Delete" onclick="ppFsDeletePrompt(\\''+id+'\\')">×</button></div></div>';
+    return '<div class="ppfs-row"><button class="ppfs-open" onclick="ppFsOpen(&quot;'+id+'&quot;)"><span class="ppfs-icon">'+icon+'</span><span class="ppfs-name">'+esc(item.name)+'</span><small>'+size+'</small></button><div class="ppfs-actions"><button title="Rename" onclick="ppFsRenamePrompt(&quot;'+id+'&quot;)">✎</button><button title="Download" '+(folder?'disabled':'')+' onclick="ppFsDownload(&quot;'+id+'&quot;)">↓</button><button title="Delete" onclick="ppFsDeletePrompt(&quot;'+id+'&quot;)">×</button></div></div>';
   }).join("");
 }
 function ppFsSize(bytes){
@@ -373,14 +373,14 @@ async function ppPaintSave(){
 }
 async function ppRunTerminal(){
   const input=$("#termInput"),screen=$("#terminalScreen");if(!input||!screen)return;
-  const raw=input.value.trim(),parts=raw.split(/\\s+/),cmd=(parts.shift()||"").toLowerCase(),arg=parts.join(" ");
+  const raw=input.value.trim(),parts=raw.split(/\s+/),cmd=(parts.shift()||"").toLowerCase(),arg=parts.join(" ");
   const line=document.createElement("div");line.textContent="user@pocketpc:~$ "+raw;screen.insertBefore(line,input.parentElement);
   const result=document.createElement("div");
   try{
     let output="";
     if(cmd==="help")output="help · ls · pwd · date · time · whoami · apps · mkdir NAME · touch NAME · cat NAME · cd PATH · clear";
     else if(cmd==="pwd")output=state.fsPath;
-    else if(cmd==="ls")output=ppFsCurrentItems().map(x=>(x.kind==="folder"?"[DIR] ":"      ")+x.name).join("\\n")||"(empty folder)";
+    else if(cmd==="ls")output=ppFsCurrentItems().map(x=>(x.kind==="folder"?"[DIR] ":"      ")+x.name).join("\n")||"(empty folder)";
     else if(cmd==="date")output=new Date().toDateString();
     else if(cmd==="time")output=new Date().toLocaleTimeString();
     else if(cmd==="whoami")output="Pocket PC user";
@@ -439,19 +439,19 @@ function ppRunCodeSandbox(){
     'const send=(type,value)=>self.postMessage({type,value});',
     'self.console={log:(...a)=>send("log",a.map(String).join(" ")),info:(...a)=>send("log",a.map(String).join(" ")),warn:(...a)=>send("log","Warning: "+a.map(String).join(" ")),error:(...a)=>send("error",a.map(String).join(" "))};',
     'self.onmessage=async e=>{try{const fn=new Function(e.data);const value=fn();if(value&&typeof value.then==="function")await value;send("done","Execution finished.");}catch(err){send("error",err&&err.stack||String(err));}};'
-  ].join("\\n");
+  ].join("\n");
   const url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
   const worker=new Worker(url),lines=[];
-  worker.onmessage=e=>{const d=e.data||{};if(d.type==="log"||d.type==="error")lines.push(String(d.value));if(d.type==="done"){lines.push(d.value);output.textContent=lines.join("\\n");worker.terminate();URL.revokeObjectURL(url);}};
-  worker.onerror=e=>{lines.push("Worker error: "+e.message);output.textContent=lines.join("\\n");worker.terminate();URL.revokeObjectURL(url);};
+  worker.onmessage=e=>{const d=e.data||{};if(d.type==="log"||d.type==="error")lines.push(String(d.value));if(d.type==="done"){lines.push(d.value);output.textContent=lines.join("\n");worker.terminate();URL.revokeObjectURL(url);}};
+  worker.onerror=e=>{lines.push("Worker error: "+e.message);output.textContent=lines.join("\n");worker.terminate();URL.revokeObjectURL(url);};
   worker.postMessage(source);
-  setTimeout(()=>{if(worker){worker.terminate();URL.revokeObjectURL(url);if(!lines.length)lines.push("Execution stopped after 3 seconds.");output.textContent=lines.join("\\n");}},3000);
+  setTimeout(()=>{if(worker){worker.terminate();URL.revokeObjectURL(url);if(!lines.length)lines.push("Execution stopped after 3 seconds.");output.textContent=lines.join("\n");}},3000);
 }
 runCode=ppRunCodeSandbox;
 const ppOriginalCodeUI=apps.code.render;
 apps.code.render=()=>ppOriginalCodeUI().replace("Code Studio","Code Studio").replace("Save</button>","Save</button>").replace("Code executed.","Code executed.");
 const ppOriginalSettings=apps.settings.render;
-apps.settings.render=()=>ppOriginalSettings()+'<hr><h3>Storage</h3><p class="muted">Pocket PC now stores imported files and folders in a browser-based virtual drive using IndexedDB. Use File Explorer → Backup to export a copy.</p><button class="ui-btn" onclick="ppFsHome();openApp(\\'files\\')">Open File Explorer</button>';
+apps.settings.render=()=>ppOriginalSettings()+'<hr><h3>Storage</h3><p class="muted">Pocket PC now stores imported files and folders in a browser-based virtual drive using IndexedDB. Use File Explorer → Backup to export a copy.</p><button class="ui-btn" onclick="ppFsHome();openApp(&quot;files&quot;)">Open File Explorer</button>';
 ppAddLauncherApps();
 ppFsInit();
 window.addEventListener("beforeunload",()=>{if(state.mediaObjectUrl)URL.revokeObjectURL(state.mediaObjectUrl);});
