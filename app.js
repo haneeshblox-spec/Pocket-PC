@@ -75,3 +75,383 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(
 window.addEventListener('online',()=>toast('You are back online'));window.addEventListener('offline',()=>toast('You are offline — local apps still work'));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#startPanel').classList.remove('hidden');$('#appSearch').focus()}if(e.key==='Escape'){$('#startPanel').classList.add('hidden');$('#quickPanel').classList.add('hidden')}});
 ppApplyWallpaper();
+
+
+/* Pocket PC 3.1 — Virtual Drive, Media and Creative tools */
+state.fsPath = "/";
+state.fsItems = [];
+state.activeFsFile = null;
+state.activeMediaFile = null;
+state.mediaObjectUrl = null;
+state.paintColor = "#536fe0";
+state.paintSize = 8;
+
+const ppFsDBPromise = new Promise((resolve,reject)=>{
+  if(!window.indexedDB){ reject(new Error("IndexedDB is not available in this browser")); return; }
+  const request = indexedDB.open("PocketPCVirtualDrive",1);
+  request.onupgradeneeded = () => {
+    const db = request.result;
+    if(!db.objectStoreNames.contains("entries")) db.createObjectStore("entries",{keyPath:"id"});
+  };
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error || new Error("Could not open virtual drive"));
+});
+function ppFsRequest(request){
+  return new Promise((resolve,reject)=>{
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error || new Error("Drive request failed"));
+  });
+}
+async function ppFsAll(){
+  const db=await ppFsDBPromise;
+  const tx=db.transaction("entries","readonly");
+  return ppFsRequest(tx.objectStore("entries").getAll());
+}
+async function ppFsGet(id){
+  const db=await ppFsDBPromise;
+  return ppFsRequest(db.transaction("entries","readonly").objectStore("entries").get(id));
+}
+async function ppFsPut(entry){
+  const db=await ppFsDBPromise;
+  const tx=db.transaction("entries","readwrite");
+  tx.objectStore("entries").put(entry);
+  return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve(entry);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+}
+async function ppFsRemove(id){
+  const db=await ppFsDBPromise;
+  const tx=db.transaction("entries","readwrite");
+  tx.objectStore("entries").delete(id);
+  return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+}
+function ppFsJoin(parent,name){return (parent==="/"?"":parent)+"/"+name;}
+function ppFsParent(id){const p=id.lastIndexOf("/");return p<=0?"/":id.slice(0,p);}
+function ppFsSafeName(name){
+  return String(name||"").trim().replace(/[\\\/:*?"<>|]/g,"-").replace(/^\.+$/,"").slice(0,90);
+}
+function ppFsUnique(name,parent){
+  const used=new Set(state.fsItems.filter(x=>x.parent===parent).map(x=>x.name.toLowerCase()));
+  if(!used.has(name.toLowerCase()))return name;
+  const dot=name.lastIndexOf("."),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):"";
+  let n=2;while(used.has((base+" ("+n+")"+ext).toLowerCase()))n++;
+  return base+" ("+n+")"+ext;
+}
+async function ppFsRefresh(){
+  try{
+    state.fsItems=await ppFsAll();
+    state.fsItems.sort((a,b)=>a.kind===b.kind?(a.name||"").localeCompare(b.name||""):(a.kind==="folder"?-1:1));
+    ppFsRenderListing();
+  }catch(e){toast("Virtual drive unavailable: "+e.message);}
+}
+async function ppFsInit(){
+  try{
+    let entries=await ppFsAll();
+    if(!entries.length){
+      const now=Date.now();
+      const defaults=[
+        {id:"/Documents",parent:"/",name:"Documents",kind:"folder",updated:now},
+        {id:"/Downloads",parent:"/",name:"Downloads",kind:"folder",updated:now},
+        {id:"/Pictures",parent:"/",name:"Pictures",kind:"folder",updated:now},
+        {id:"/Desktop",parent:"/",name:"Desktop",kind:"folder",updated:now},
+        {id:"/Documents/Welcome.txt",parent:"/Documents",name:"Welcome.txt",kind:"file",mime:"text/plain",size:110,blob:new Blob(["Welcome to Pocket PC 3.1!\\n\\nThis is your virtual drive. Create folders, write documents, import files, and keep your work here.\\n\\nYour files are stored in this browser on this device."],{type:"text/plain"}),updated:now}
+      ];
+      for(const item of defaults)await ppFsPut(item);
+    }
+    await ppFsRefresh();
+  }catch(e){toast("Could not start the virtual drive. Try a browser with site storage enabled.");}
+}
+function ppFsCurrentItems(){
+  return state.fsItems.filter(x=>x.parent===state.fsPath);
+}
+function ppFsRenderListing(query){
+  const host=$("#ppFsListing");if(!host)return;
+  const q=String(query===undefined?($("#ppFsSearch")?.value||""):query).toLowerCase().trim();
+  const items=ppFsCurrentItems().filter(x=>!q||x.name.toLowerCase().includes(q));
+  if(!items.length){
+    host.innerHTML='<div class="ppfs-empty">'+(q?'No matching files.':'This folder is empty. Import a file or create something new.')+'</div>';
+    return;
+  }
+  host.innerHTML=items.map(item=>{
+    const id=encodeURIComponent(item.id);
+    const folder=item.kind==="folder";
+    const icon=folder?"📁":(item.mime&&item.mime.startsWith("image/")?"🖼️":item.mime&&item.mime.startsWith("audio/")?"🎵":item.mime&&item.mime.startsWith("video/")?"🎬":(/\.(html?|css|js|json)$/i.test(item.name)?"💻":(/\.(pdf|docx?)$/i.test(item.name)?"📕":"📄")));
+    const size=folder?"Folder":ppFsSize(item.size||0);
+    return '<div class="ppfs-row"><button class="ppfs-open" onclick="ppFsOpen(\\''+id+'\\')"><span class="ppfs-icon">'+icon+'</span><span class="ppfs-name">'+esc(item.name)+'</span><small>'+size+'</small></button><div class="ppfs-actions"><button title="Rename" onclick="ppFsRenamePrompt(\\''+id+'\\')">✎</button><button title="Download" '+(folder?'disabled':'')+' onclick="ppFsDownload(\\''+id+'\\')">↓</button><button title="Delete" onclick="ppFsDeletePrompt(\\''+id+'\\')">×</button></div></div>';
+  }).join("");
+}
+function ppFsSize(bytes){
+  if(!bytes)return "0 B";
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+  return (bytes/1048576).toFixed(1)+" MB";
+}
+function filesUI(){
+  return '<div class="ppfs"><div class="ppfs-crumb"><button onclick="ppFsHome()">⌂ Home</button><span id="ppFsPathLabel">/</span></div><div class="toolbar ppfs-toolbar"><button class="ui-btn primary" onclick="ppFsNewText()">＋ File</button><button class="ui-btn" onclick="ppFsNewFolder()">＋ Folder</button><button class="ui-btn" onclick="ppFsPick()">↑ Import</button><button class="ui-btn" onclick="ppFsExport()">⇩ Backup</button></div><input id="ppFsSearch" class="ppfs-search" placeholder="Search this folder…" oninput="ppFsRenderListing(this.value)"><div id="ppFsListing" class="ppfs-listing"><div class="ppfs-empty">Opening virtual drive…</div></div><input id="ppFsPicker" type="file" multiple hidden onchange="ppFsImport(this.files)"><p class="muted pp-footnote">Private to this browser · IndexedDB storage</p></div>';
+}
+function ppFsUpdatePath(){
+  const label=$("#ppFsPathLabel");if(label)label.textContent=state.fsPath;
+}
+function ppFsHome(){state.fsPath="/";ppFsUpdatePath();ppFsRenderListing("");}
+function ppFsUp(){state.fsPath=ppFsParent(state.fsPath);ppFsUpdatePath();ppFsRenderListing("");}
+function ppFsPick(){$("#ppFsPicker")?.click();}
+async function ppFsNewFolder(){
+  const name=ppFsSafeName(prompt("New folder name","New folder"));
+  if(!name)return;
+  const finalName=ppFsUnique(name,state.fsPath),id=ppFsJoin(state.fsPath,finalName);
+  try{await ppFsPut({id,parent:state.fsPath,name:finalName,kind:"folder",updated:Date.now()});await ppFsRefresh();toast("Folder created");}
+  catch(e){toast("Could not create folder: "+e.message);}
+}
+async function ppFsCreateText(name,content){
+  const safe=ppFsSafeName(name||"Untitled.txt");if(!safe)return;
+  const finalName=ppFsUnique(safe,state.fsPath),id=ppFsJoin(state.fsPath,finalName);
+  const blob=new Blob([content||""],{type:"text/plain"});
+  await ppFsPut({id,parent:state.fsPath,name:finalName,kind:"file",mime:"text/plain",size:blob.size,blob,updated:Date.now()});
+  await ppFsRefresh();return await ppFsGet(id);
+}
+async function ppFsNewText(){
+  const name=prompt("File name","Untitled.txt");if(!name)return;
+  try{const entry=await ppFsCreateText(name,"");state.activeFsFile={id:entry.id,name:entry.name,content:""};openApp("texteditor");toast("Text file created");}
+  catch(e){toast("Could not create file: "+e.message);}
+}
+async function ppFsImport(fileList){
+  const files=Array.from(fileList||[]);if(!files.length)return;
+  let count=0;
+  try{
+    for(const file of files){
+      const name=ppFsUnique(ppFsSafeName(file.name)||"Imported file",state.fsPath);
+      const id=ppFsJoin(state.fsPath,name),blob=new Blob([file],{type:file.type||"application/octet-stream"});
+      await ppFsPut({id,parent:state.fsPath,name,kind:"file",mime:file.type||"application/octet-stream",size:file.size,blob,updated:Date.now()});
+      count++;
+    }
+    await ppFsRefresh();toast(count+" file(s) imported into "+state.fsPath);
+  }catch(e){toast("Import stopped: "+e.message);}
+  const picker=$("#ppFsPicker");if(picker)picker.value="";
+}
+async function ppFsOpen(encodedId){
+  const id=decodeURIComponent(encodedId);
+  try{
+    const entry=await ppFsGet(id);if(!entry)return;
+    if(entry.kind==="folder"){state.fsPath=entry.id;ppFsUpdatePath();ppFsRenderListing("");return;}
+    if(!entry.blob){toast("This file has no stored contents yet.");return;}
+    if(entry.mime&&entry.mime.startsWith("text/")||/\.(txt|md|json|js|css|html|xml|csv|svg|log)$/i.test(entry.name)){
+      const content=await entry.blob.text();
+      state.activeFsFile={id:entry.id,name:entry.name,content};
+      openApp("texteditor");
+    }else if(entry.mime&&(entry.mime.startsWith("image/")||entry.mime.startsWith("audio/")||entry.mime.startsWith("video/"))){
+      state.activeMediaFile=entry.id;openApp("media");setTimeout(ppMediaRefresh,30);
+    }else ppFsDownload(encodedId);
+  }catch(e){toast("Could not open file: "+e.message);}
+}
+async function ppFsDownload(encodedId){
+  const id=decodeURIComponent(encodedId);
+  try{
+    const entry=await ppFsGet(id);if(!entry||!entry.blob){toast("File contents are not available.");return;}
+    const url=URL.createObjectURL(entry.blob),a=document.createElement("a");
+    a.href=url;a.download=entry.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }catch(e){toast("Download failed: "+e.message);}
+}
+async function ppFsRenamePrompt(encodedId){
+  const id=decodeURIComponent(encodedId),entry=await ppFsGet(id);if(!entry)return;
+  const name=ppFsSafeName(prompt("Rename item",entry.name));if(!name||name===entry.name)return;
+  const parent=entry.parent,newName=ppFsUnique(name,parent),newId=ppFsJoin(parent,newName);
+  try{
+    const all=await ppFsAll(),moving=all.filter(x=>x.id===id||x.id.startsWith(id+"/"));
+    for(const item of moving){
+      const suffix=item.id.slice(id.length),nextId=newId+suffix;
+      await ppFsPut({...item,id:nextId,parent:item.parent===parent?parent:newId+item.parent.slice(id.length)});
+      await ppFsRemove(item.id);
+    }
+    if(state.activeFsFile?.id===id)state.activeFsFile.id=newId;
+    await ppFsRefresh();toast("Renamed");
+  }catch(e){toast("Rename failed: "+e.message);}
+}
+async function ppFsDeletePrompt(encodedId){
+  const id=decodeURIComponent(encodedId),entry=await ppFsGet(id);if(!entry)return;
+  if(!confirm("Delete "+entry.name+(entry.kind==="folder"?" and everything inside it":"")+"?"))return;
+  try{
+    const all=await ppFsAll(),removing=all.filter(x=>x.id===id||x.id.startsWith(id+"/"));
+    for(const item of removing)await ppFsRemove(item.id);
+    if(state.activeFsFile?.id===id)state.activeFsFile=null;
+    await ppFsRefresh();toast("Deleted");
+  }catch(e){toast("Delete failed: "+e.message);}
+}
+async function ppFsExport(){
+  try{
+    const all=await ppFsAll(),payload={format:"PocketPCDriveBackup",version:1,created:new Date().toISOString(),entries:[]};
+    let total=0;
+    for(const item of all){
+      if(item.kind==="folder"){payload.entries.push({id:item.id,parent:item.parent,name:item.name,kind:"folder",updated:item.updated});continue;}
+      const blob=item.blob||new Blob([]);total+=blob.size;
+      if(total>25000000){toast("Backup is larger than 25 MB. Export smaller folders separately.");return;}
+      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+      payload.entries.push({id:item.id,parent:item.parent,name:item.name,kind:"file",mime:item.mime,size:item.size,data,updated:item.updated});
+    }
+    const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Pocket-PC-Backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    toast("Virtual drive backup exported");
+  }catch(e){toast("Backup failed: "+e.message);}
+}
+function textEditorUI(){
+  const f=state.activeFsFile;
+  return '<div class="toolbar pp-editor-toolbar"><span class="pp-editor-filename">'+esc(f?.name||"Untitled.txt")+'</span><button class="ui-btn primary" onclick="ppFsSaveEditor()">Save</button><button class="ui-btn" onclick="ppFsDownloadActive()">Download</button></div><textarea id="ppEditorArea" class="note-area pp-editor-area" spellcheck="false">'+esc(f?.content||"")+'</textarea><p class="muted pp-footnote">Changes are saved to your Pocket PC virtual drive.</p>';
+}
+async function ppFsSaveEditor(){
+  const f=state.activeFsFile,area=$("#ppEditorArea");if(!f||!area)return;
+  try{
+    const blob=new Blob([area.value],{type:"text/plain"});
+    await ppFsPut({id:f.id,parent:ppFsParent(f.id),name:f.name,kind:"file",mime:"text/plain",size:blob.size,blob,updated:Date.now()});
+    f.content=area.value;await ppFsRefresh();toast("Saved to virtual drive");
+  }catch(e){toast("Save failed: "+e.message);}
+}
+async function ppFsDownloadActive(){
+  const f=state.activeFsFile;if(!f)return;
+  const blob=new Blob([$("#ppEditorArea")?.value??f.content],{type:"text/plain"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function mediaUI(){
+  const f=state.activeMediaFile?state.fsItems.find(x=>x.id===state.activeMediaFile):null;
+  return '<div class="pp-media"><div class="pp-media-head"><b>Media Player</b><span class="muted">'+esc(f?.name||"Choose media in Files")+'</span></div><div id="ppMediaStage" class="pp-media-stage"><div class="pp-media-empty">🎧<p>Open an audio, video or image file from File Explorer.</p></div></div></div>';
+}
+async function ppMediaRefresh(){
+  const stage=$("#ppMediaStage");if(!stage||!state.activeMediaFile)return;
+  try{
+    const item=await ppFsGet(state.activeMediaFile);if(!item?.blob)return;
+    if(state.mediaObjectUrl)URL.revokeObjectURL(state.mediaObjectUrl);
+    state.mediaObjectUrl=URL.createObjectURL(item.blob);
+    stage.innerHTML="";
+    const title=document.createElement("b");title.className="pp-media-title";title.textContent=item.name;stage.appendChild(title);
+    let el;
+    if(item.mime?.startsWith("image/")){el=document.createElement("img");el.alt=item.name;el.className="pp-media-image";}
+    else if(item.mime?.startsWith("video/")){el=document.createElement("video");el.controls=true;el.playsInline=true;el.className="pp-media-video";}
+    else{el=document.createElement("audio");el.controls=true;el.className="pp-media-audio";}
+    el.src=state.mediaObjectUrl;stage.appendChild(el);
+    const actions=document.createElement("div");actions.className="pp-media-actions";
+    const download=document.createElement("button");download.className="ui-btn";download.textContent="Download";download.onclick=()=>ppFsDownload(encodeURIComponent(item.id));actions.appendChild(download);stage.appendChild(actions);
+  }catch(e){stage.textContent="Could not load media: "+e.message;}
+}
+function galleryUI(){return '<div id="ppGalleryGrid" class="pp-gallery-grid"><div class="ppfs-empty">Loading pictures…</div></div>';}
+async function ppGalleryRefresh(){
+  const host=$("#ppGalleryGrid");if(!host)return;
+  try{
+    const images=state.fsItems.filter(x=>x.kind==="file"&&x.mime?.startsWith("image/"));
+    if(!images.length){host.innerHTML='<div class="ppfs-empty">No pictures yet. Import images into Files to see them here.</div>';return;}
+    host.innerHTML="";
+    images.forEach(async item=>{
+      const current=host;if(!current.isConnected)return;
+      const card=document.createElement("button");card.className="pp-gallery-card";card.onclick=()=>{state.activeMediaFile=item.id;openApp("media");setTimeout(ppMediaRefresh,20);};
+      const img=document.createElement("img");img.alt=item.name;
+      if(item.blob)img.src=URL.createObjectURL(item.blob);
+      const name=document.createElement("span");name.textContent=item.name;
+      card.append(img,name);host.appendChild(card);
+    });
+  }catch(e){host.textContent="Gallery could not load.";}
+}
+function paintUI(){
+  return '<div class="pp-paint"><div class="toolbar pp-paint-tools"><label>Brush <input id="ppPaintColor" type="color" value="'+state.paintColor+'" oninput="state.paintColor=this.value"></label><label>Size <input id="ppPaintSize" type="range" min="1" max="36" value="'+state.paintSize+'" oninput="state.paintSize=Number(this.value)"></label><button class="ui-btn" onclick="ppPaintClear()">Clear</button><button class="ui-btn primary" onclick="ppPaintSave()">Save PNG</button></div><canvas id="ppPaintCanvas" width="1000" height="620"></canvas><p class="muted pp-footnote">Draw with your finger or mouse. Saved artwork goes into Pictures.</p></div>';
+}
+let ppPainting=false,ppPaintLast=null;
+function ppPaintInit(){
+  const canvas=$("#ppPaintCanvas");if(!canvas||canvas.dataset.ready)return;
+  canvas.dataset.ready="1";const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
+  canvas.addEventListener("pointerdown",e=>{ppPainting=true;ppPaintLast=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(ppPaintLast.x,ppPaintLast.y,Math.max(1,state.paintSize/2),0,Math.PI*2);ctx.fillStyle=state.paintColor;ctx.fill();});
+  canvas.addEventListener("pointermove",e=>{if(!ppPainting)return;const p=point(e);ctx.beginPath();ctx.moveTo(ppPaintLast.x,ppPaintLast.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle=state.paintColor;ctx.lineWidth=state.paintSize;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();ppPaintLast=p;});
+  const stop=()=>{ppPainting=false;ppPaintLast=null;};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
+}
+function ppPaintClear(){const c=$("#ppPaintCanvas");if(!c)return;const x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);}
+async function ppPaintSave(){
+  const canvas=$("#ppPaintCanvas");if(!canvas)return;
+  canvas.toBlob(async blob=>{
+    if(!blob){toast("Could not export drawing");return;}
+    try{
+      let folder=await ppFsGet("/Pictures");if(!folder){await ppFsPut({id:"/Pictures",parent:"/",name:"Pictures",kind:"folder",updated:Date.now()});}
+      await ppFsRefresh();
+      const name=ppFsUnique("Drawing-"+new Date().toISOString().slice(0,10)+".png","/Pictures"),id="/Pictures/"+name;
+      await ppFsPut({id,parent:"/Pictures",name,kind:"file",mime:"image/png",size:blob.size,blob,updated:Date.now()});
+      await ppFsRefresh();toast("Drawing saved in Pictures");
+    }catch(e){toast("Could not save drawing: "+e.message);}
+  },"image/png");
+}
+async function ppRunTerminal(){
+  const input=$("#termInput"),screen=$("#terminalScreen");if(!input||!screen)return;
+  const raw=input.value.trim(),parts=raw.split(/\\s+/),cmd=(parts.shift()||"").toLowerCase(),arg=parts.join(" ");
+  const line=document.createElement("div");line.textContent="user@pocketpc:~$ "+raw;screen.insertBefore(line,input.parentElement);
+  const result=document.createElement("div");
+  try{
+    let output="";
+    if(cmd==="help")output="help · ls · pwd · date · time · whoami · apps · mkdir NAME · touch NAME · cat NAME · cd PATH · clear";
+    else if(cmd==="pwd")output=state.fsPath;
+    else if(cmd==="ls")output=ppFsCurrentItems().map(x=>(x.kind==="folder"?"[DIR] ":"      ")+x.name).join("\\n")||"(empty folder)";
+    else if(cmd==="date")output=new Date().toDateString();
+    else if(cmd==="time")output=new Date().toLocaleTimeString();
+    else if(cmd==="whoami")output="Pocket PC user";
+    else if(cmd==="apps")output=Object.values(apps).map(x=>x.name).join(" · ");
+    else if(cmd==="mkdir"&&arg){await ppFsPut({id:ppFsJoin(state.fsPath,ppFsUnique(ppFsSafeName(arg),state.fsPath)),parent:state.fsPath,name:ppFsUnique(ppFsSafeName(arg),state.fsPath),kind:"folder",updated:Date.now()});await ppFsRefresh();output="Created folder "+arg;}
+    else if(cmd==="touch"&&arg){await ppFsCreateText(arg,"");output="Created file "+arg;}
+    else if(cmd==="cat"&&arg){const item=ppFsCurrentItems().find(x=>x.name===arg&&x.kind==="file");output=item?.blob?await item.blob.text():"File not found in current folder.";}
+    else if(cmd==="cd"){const dest=arg==="/"||!arg?"/":arg.startsWith("/")?arg:ppFsJoin(state.fsPath,arg);if(dest!=="/"&&!state.fsItems.some(x=>x.id===dest&&x.kind==="folder"))output="Folder not found: "+dest;else{state.fsPath=dest;output=dest;ppFsUpdatePath();ppFsRenderListing("");}}
+    else if(cmd==="clear"){screen.innerHTML="";input.value="";return;}
+    else output=raw?"Command not found: "+cmd:"";
+    result.textContent=output;
+  }catch(e){result.textContent="Error: "+e.message;}
+  screen.insertBefore(result,input.parentElement);input.value="";screen.scrollTop=screen.scrollHeight;
+}
+function ppAddLauncherApps(){
+  const desktop=$(".desktop-icons"),grid=$(".app-grid");
+  const entries=[["paint","🎨","Paint"],["texteditor","🗒️","Text Editor"],["media","🎧","Media Player"]];
+  for(const pair of entries){
+    for(const host of [desktop,grid]){
+      if(!host||host.querySelector('[data-app="'+pair[0]+'"]'))continue;
+      const b=document.createElement("button");b.dataset.app=pair[0];b.textContent=pair[1];
+      const small=document.createElement("small");small.textContent=pair[2];b.appendChild(small);host.appendChild(b);
+    }
+  }
+}
+apps.files.render=filesUI;
+apps.gallery.render=galleryUI;
+apps.todo.name="To-do";
+apps.texteditor={name:"Text Editor",icon:"🗒️",render:textEditorUI};
+apps.media={name:"Media Player",icon:"🎧",render:mediaUI};
+apps.paint={name:"Paint",icon:"🎨",render:paintUI};
+const ppPriorRenderWindows=renderWindows;
+renderWindows=function(){
+  ppPriorRenderWindows();
+  $("#windows").querySelectorAll(".window").forEach(el=>{
+    el.style.zIndex=++window.ppWindowZ|| (window.ppWindowZ=100);
+    el.addEventListener("pointerdown",()=>{el.style.zIndex=++window.ppWindowZ;},{passive:true});
+    const body=el.querySelector(".window-body");
+    if(body&&!body.dataset.pp31Bound){
+      body.dataset.pp31Bound="1";
+      body.addEventListener("input",e=>{if(e.target.id==="ppEditorArea"&&state.activeFsFile)state.activeFsFile.content=e.target.value;});
+      if(el.querySelector("#ppFsListing")){ppFsUpdatePath();ppFsRenderListing();}
+      if(el.querySelector("#ppPaintCanvas"))ppPaintInit();
+      if(el.querySelector("#ppGalleryGrid"))ppGalleryRefresh();
+      if(el.querySelector("#ppMediaStage"))ppMediaRefresh();
+    }
+  });
+};
+runCommand=ppRunTerminal;
+function ppRunCodeSandbox(){
+  const source=$("#codeArea")?.value||"",output=$("#codeOutput");if(!output)return;
+  output.textContent="Running in an isolated worker…";
+  if(!window.Worker||!window.Blob||!window.URL.createObjectURL){output.textContent="Code sandbox is not supported in this browser.";return;}
+  const workerSource=[
+    'self.fetch=undefined;self.XMLHttpRequest=undefined;self.WebSocket=undefined;self.EventSource=undefined;self.importScripts=undefined;self.indexedDB=undefined;self.caches=undefined;',
+    'const send=(type,value)=>self.postMessage({type,value});',
+    'self.console={log:(...a)=>send("log",a.map(String).join(" ")),info:(...a)=>send("log",a.map(String).join(" ")),warn:(...a)=>send("log","Warning: "+a.map(String).join(" ")),error:(...a)=>send("error",a.map(String).join(" "))};',
+    'self.onmessage=async e=>{try{const fn=new Function(e.data);const value=fn();if(value&&typeof value.then==="function")await value;send("done","Execution finished.");}catch(err){send("error",err&&err.stack||String(err));}};'
+  ].join("\\n");
+  const url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+  const worker=new Worker(url),lines=[];
+  worker.onmessage=e=>{const d=e.data||{};if(d.type==="log"||d.type==="error")lines.push(String(d.value));if(d.type==="done"){lines.push(d.value);output.textContent=lines.join("\\n");worker.terminate();URL.revokeObjectURL(url);}};
+  worker.onerror=e=>{lines.push("Worker error: "+e.message);output.textContent=lines.join("\\n");worker.terminate();URL.revokeObjectURL(url);};
+  worker.postMessage(source);
+  setTimeout(()=>{if(worker){worker.terminate();URL.revokeObjectURL(url);if(!lines.length)lines.push("Execution stopped after 3 seconds.");output.textContent=lines.join("\\n");}},3000);
+}
+runCode=ppRunCodeSandbox;
+const ppOriginalCodeUI=apps.code.render;
+apps.code.render=()=>ppOriginalCodeUI().replace("Code Studio","Code Studio").replace("Save</button>","Save</button>").replace("Code executed.","Code executed.");
+const ppOriginalSettings=apps.settings.render;
+apps.settings.render=()=>ppOriginalSettings()+'<hr><h3>Storage</h3><p class="muted">Pocket PC now stores imported files and folders in a browser-based virtual drive using IndexedDB. Use File Explorer → Backup to export a copy.</p><button class="ui-btn" onclick="ppFsHome();openApp(\\'files\\')">Open File Explorer</button>';
+ppAddLauncherApps();
+ppFsInit();
+window.addEventListener("beforeunload",()=>{if(state.mediaObjectUrl)URL.revokeObjectURL(state.mediaObjectUrl);});
