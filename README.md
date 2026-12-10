@@ -10,7 +10,7 @@ Open `index.html`, or serve this folder from a static HTTPS host. For an app-lik
 
 - **Desktop:** wallpaper, desktop shortcuts, app launcher, taskbar, quick settings, brightness control and movable, minimizable, maximizable and closable app windows.
 - **File Explorer / Virtual Drive:** create folders and text files, import files from your device, search the current folder, rename, delete, open and download files. File contents and folders are stored in the browser using IndexedDB.
-- **Backup:** File Explorer can export the virtual drive as a JSON backup (up to 25 MB per export).
+- **Backup and restore:** File Explorer can export the virtual drive as a JSON backup (up to 25 MB of original file data per export) and restore a backup, replacing the current virtual drive after confirmation.
 - **Text Editor:** edit and save text files in the virtual drive.
 - **Media Player:** open locally imported images, audio and video files.
 - **Paint:** draw with touch or mouse and save PNG artwork into the Pictures folder.
@@ -21,7 +21,7 @@ Open `index.html`, or serve this folder from a static HTTPS host. For an app-lik
 
 ## Storage and privacy
 
-The virtual drive is stored in IndexedDB for the current browser and website origin. Notes, to-do items, wallpaper preference and code are stored locally in the browser as well. Clearing the browser's site data can remove these files, so export backups regularly. Imported files are not uploaded to a server by Pocket PC.
+The virtual drive is stored in IndexedDB for the current browser and website origin. Notes, to-do items, wallpaper preference and code are stored locally in the browser as well. Clearing the browser's site data can remove these files, so export backups regularly. Imported files are not uploaded to a server by Pocket PC. A service worker caches the app shell on supported HTTPS hosts after the first successful load, allowing the interface to reopen offline. The first load and installation still require an internet connection.
 
 ## Important limitations
 
@@ -29,7 +29,6 @@ Pocket PC is a browser-based desktop simulation, not a replacement for Android, 
 
 ## Roadmap
 
-- Restore virtual-drive backups from JSON
 - Sandboxed HTML/CSS/JS preview projects
 - Window snapping and multi-window workspace improvements
 - Optional Android packaging with Capacitor or a native Kotlin shell
