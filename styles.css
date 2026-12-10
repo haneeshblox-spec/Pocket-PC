@@ -23,3 +23,59 @@
 .window-body input,.window-body textarea{max-width:100%}
 @media(max-width:600px){.desktop-icons{grid-template-columns:repeat(4,minmax(48px,1fr));gap:9px;padding:12px}.desktop-icons button{min-height:64px}.window{left:3vw!important;top:8vh!important;width:94vw!important;height:min(76vh,650px)!important;max-height:76vh}.window.maximized{left:0!important;top:35px!important;width:100vw!important;height:calc(100dvh - 90px)!important}.window-body{padding:13px}.app-grid{grid-template-columns:repeat(3,1fr)}.start{width:min(94vw,390px);left:3vw}.quick{right:3vw;width:min(94vw,360px)}.taskbar{gap:6px}.tray{margin-left:auto}.pp-todo .toolbar{flex-wrap:wrap}.pp-todo .toolbar input{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* Pocket PC 3.1 — Virtual Drive and creative apps */
+.ppfs{min-height:100%;display:flex;flex-direction:column;gap:10px}
+.ppfs-crumb{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:#66738a}
+.ppfs-crumb button{padding:7px 10px;background:#e7ecf5;border-radius:8px;font-weight:650}
+.ppfs-crumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppfs-toolbar{flex-wrap:wrap}
+.ppfs-search{width:100%;padding:10px 12px;border:1px solid #d8deea;border-radius:9px;background:#fff;color:#172033;outline:none}
+.ppfs-listing{display:flex;flex-direction:column;gap:6px;min-height:120px}
+.ppfs-row{display:flex;align-items:center;gap:5px;padding:6px;border:1px solid #e1e6ef;background:#fff;border-radius:11px;min-width:0}
+.ppfs-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;background:transparent!important;padding:7px!important}
+.ppfs-icon{font-size:21px;flex:none}
+.ppfs-name{font-size:12px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ppfs-open small{font-size:10px;color:#7e899b;white-space:nowrap}
+.ppfs-actions{display:flex;gap:3px;flex:none}
+.ppfs-actions button{width:30px;height:30px;padding:0!important;background:#f0f3f8!important;color:#4a5870!important;font-size:15px}
+.ppfs-actions button:last-child{color:#d14e62!important}
+.ppfs-actions button:disabled{opacity:.25;cursor:default}
+.ppfs-empty{padding:28px 14px;text-align:center;border:1px dashed #cbd3e0;border-radius:12px;color:#78859a;font-size:12px;line-height:1.55;background:#f9faff}
+.ppfs .pp-footnote{margin:0}
+.pp-editor-toolbar{flex-wrap:wrap}
+.pp-editor-filename{font-size:12px;font-weight:700;flex:1;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-editor-area{height:calc(100% - 64px);min-height:200px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.pp-media{height:100%;display:flex;flex-direction:column;gap:12px}
+.pp-media-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.pp-media-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-media-stage{flex:1;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:14px;border-radius:13px;background:#e8edf5;overflow:auto}
+.pp-media-empty{text-align:center;color:#68768e;font-size:13px}
+.pp-media-empty:first-letter{font-size:38px}
+.pp-media-title{max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#536078}
+.pp-media-image{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:9px;box-shadow:0 8px 25px #18243a24}
+.pp-media-video{display:block;width:100%;max-height:100%;background:#0c1425;border-radius:10px}
+.pp-media-audio{width:min(100%,460px)}
+.pp-media-actions{display:flex;justify-content:center}
+.pp-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}
+.pp-gallery-card{display:flex;min-width:0;flex-direction:column;gap:7px;padding:7px!important;text-align:left;background:#fff!important;border:1px solid #e0e5ee!important;border-radius:11px!important}
+.pp-gallery-card img{width:100%;height:105px;object-fit:cover;background:#e7ecf4;border-radius:7px}
+.pp-gallery-card span{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-paint{display:flex;flex-direction:column;gap:10px}
+.pp-paint-tools{align-items:center;flex-wrap:wrap}
+.pp-paint-tools label{display:flex;align-items:center;gap:6px;font-size:11px;color:#56637a}
+.pp-paint-tools input[type=color]{width:34px;height:30px;padding:2px;border:1px solid #d5dce8;border-radius:7px;background:#fff}
+.pp-paint-tools input[type=range]{width:85px}
+#ppPaintCanvas{display:block;width:100%;height:auto;max-height:calc(100% - 85px);object-fit:contain;background:#fff;border:1px solid #ccd4e2;border-radius:10px;touch-action:none;box-shadow:0 5px 18px #19294312}
+@media(max-width:600px){
+  .ppfs-toolbar{gap:5px}
+  .ppfs-toolbar .ui-btn{padding:8px 9px;font-size:11px}
+  .ppfs-actions{gap:1px}
+  .ppfs-actions button{width:27px;height:29px}
+  .ppfs-row{padding:4px}
+  .pp-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp-gallery-card img{height:120px}
+  .pp-paint-tools{gap:5px}
+  .pp-paint-tools .ui-btn{padding:7px 9px;font-size:11px}
+}
