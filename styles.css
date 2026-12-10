@@ -79,3 +79,7 @@
   .pp-paint-tools{gap:5px}
   .pp-paint-tools .ui-btn{padding:7px 9px;font-size:11px}
 }
+
+
+#codeOutput{max-height:105px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;margin:8px 0 0;border:1px solid #dce2ec;border-radius:9px;background:#f7f9fc;color:#243149;font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:22px}
+.pp-editor-toolbar .ui-btn{flex:none}
