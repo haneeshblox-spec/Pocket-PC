@@ -185,7 +185,7 @@ function ppFsSize(bytes){
   return (bytes/1048576).toFixed(1)+" MB";
 }
 function filesUI(){
-  return '<div class="ppfs"><div class="ppfs-crumb"><button onclick="ppFsHome()">⌂ Home</button><span id="ppFsPathLabel">/</span></div><div class="toolbar ppfs-toolbar"><button class="ui-btn primary" onclick="ppFsNewText()">＋ File</button><button class="ui-btn" onclick="ppFsNewFolder()">＋ Folder</button><button class="ui-btn" onclick="ppFsPick()">↑ Import</button><button class="ui-btn" onclick="ppFsExport()">⇩ Backup</button></div><input id="ppFsSearch" class="ppfs-search" placeholder="Search this folder…" oninput="ppFsRenderListing(this.value)"><div id="ppFsListing" class="ppfs-listing"><div class="ppfs-empty">Opening virtual drive…</div></div><input id="ppFsPicker" type="file" multiple hidden onchange="ppFsImport(this.files)"><p class="muted pp-footnote">Private to this browser · IndexedDB storage</p></div>';
+  return '<div class="ppfs"><div class="ppfs-crumb"><button onclick="ppFsHome()">⌂ Home</button><span id="ppFsPathLabel">/</span></div><div class="toolbar ppfs-toolbar"><button class="ui-btn primary" onclick="ppFsNewText()">＋ File</button><button class="ui-btn" onclick="ppFsNewFolder()">＋ Folder</button><button class="ui-btn" onclick="ppFsPick()">↑ Import</button><button class="ui-btn" onclick="ppFsExport()">⇩ Backup</button><button class="ui-btn" onclick="ppFsPickBackup()">↻ Restore</button></div><input id="ppFsSearch" class="ppfs-search" placeholder="Search this folder…" oninput="ppFsRenderListing(this.value)"><div id="ppFsListing" class="ppfs-listing"><div class="ppfs-empty">Opening virtual drive…</div></div><input id="ppFsPicker" type="file" multiple hidden onchange="ppFsImport(this.files)"><input id="ppFsBackupPicker" type="file" accept="application/json,.json" hidden onchange="ppFsRestoreBackup(this.files[0])"><p class="muted pp-footnote">Private to this browser · IndexedDB storage</p></div>';
 }
 function ppFsUpdatePath(){
   const label=$("#ppFsPathLabel");if(label)label.textContent=state.fsPath;
@@ -290,6 +290,38 @@ async function ppFsExport(){
     toast("Virtual drive backup exported");
   }catch(e){toast("Backup failed: "+e.message);}
 }
+
+function ppFsPickBackup(){$("#ppFsBackupPicker")?.click();}
+async function ppFsRestoreBackup(file){
+  if(!file)return;
+  try{
+    if(file.size>40000000)throw new Error("Backup file is too large.");
+    const data=JSON.parse(await file.text());
+    if(data.format!=="PocketPCDriveBackup"||!Array.isArray(data.entries))throw new Error("This is not a Pocket PC backup.");
+    if(data.entries.length>5000)throw new Error("Backup contains too many entries.");
+    const records=[];
+    for(const item of data.entries){
+      if(!item||typeof item.id!=="string"||!item.id.startsWith("/")||item.id.split("/").slice(1).some(x=>!x||x===".."||x==="."))throw new Error("Backup contains an invalid file path.");
+      if(item.kind==="folder"){
+        records.push({id:item.id,parent:item.parent||ppFsParent(item.id),name:ppFsSafeName(item.name),kind:"folder",updated:item.updated||Date.now()});
+      }else if(item.kind==="file"){
+        const match=String(item.data||"").match(/^data:([^;,]+)?;base64,(.*)$/);
+        if(!match)throw new Error("A file in the backup has invalid data.");
+        const binary=atob(match[2]),bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        const blob=new Blob([bytes],{type:item.mime||match[1]||"application/octet-stream"});
+        records.push({id:item.id,parent:item.parent||ppFsParent(item.id),name:ppFsSafeName(item.name),kind:"file",mime:item.mime||blob.type,size:blob.size,blob,updated:item.updated||Date.now()});
+      }else throw new Error("Backup contains an unknown entry type.");
+    }
+    if(!confirm("Replace the current Pocket PC virtual drive with "+records.length+" backup item(s)?"))return;
+    const db=await ppFsDBPromise,tx=db.transaction("entries","readwrite"),store=tx.objectStore("entries");
+    store.clear();for(const item of records)store.put(item);
+    await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+    state.fsPath="/";state.activeFsFile=null;await ppFsRefresh();toast("Backup restored successfully");
+  }catch(e){toast("Restore failed: "+e.message);}
+  const picker=$("#ppFsBackupPicker");if(picker)picker.value="";
+}
+
 function textEditorUI(){
   const f=state.activeFsFile;
   return '<div class="toolbar pp-editor-toolbar"><span class="pp-editor-filename">'+esc(f?.name||"Untitled.txt")+'</span><button class="ui-btn primary" onclick="ppFsSaveEditor()">Save</button><button class="ui-btn" onclick="ppFsDownloadActive()">Download</button></div><textarea id="ppEditorArea" class="note-area pp-editor-area" spellcheck="false">'+esc(f?.content||"")+'</textarea><p class="muted pp-footnote">Changes are saved to your Pocket PC virtual drive.</p>';
@@ -455,3 +487,7 @@ apps.settings.render=()=>ppOriginalSettings()+'<hr><h3>Storage</h3><p class="mut
 ppAddLauncherApps();
 ppFsInit();
 window.addEventListener("beforeunload",()=>{if(state.mediaObjectUrl)URL.revokeObjectURL(state.mediaObjectUrl);});
+
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
