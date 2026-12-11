@@ -6,8 +6,19 @@ A mobile-first desktop environment simulation for Android phones and modern brow
 
 Open `index.html`, or serve this folder from a static HTTPS host. For an app-like experience, use your mobile browser's **Add to Home screen / Install app** option.
 
+## Use your phone like a PC
+
+1. Open the hosted Pocket PC HTTPS site in Chrome on Android.
+2. Use Chrome's **⋮ → Install app** or **Add to Home screen**, then launch its icon.
+3. Rotate to landscape and open apps from the Start menu.
+4. Optionally pair a Bluetooth keyboard and mouse in Android Settings → Bluetooth.
+5. For a monitor, check whether your exact phone model supports USB-C video output or a desktop mode before buying an adapter. Some phones only mirror their display.
+
+The in-app **Phone-to-PC Guide** walks through these steps. Pocket PC is a desktop-style web app running on Android, not a replacement operating system or Windows PC emulator.
+
 ## Apps and features
 
+- **Phone-to-PC Guide:** step-by-step setup for installing Pocket PC, landscape mode, pairing peripherals and optional external displays.
 - **Desktop:** wallpaper, desktop shortcuts, app launcher, taskbar, quick settings, brightness control and movable, minimizable, maximizable and closable app windows.
 - **File Explorer / Virtual Drive:** create folders and text files, import files from your device, search the current folder, rename, delete, open and download files. File contents and folders are stored in the browser using IndexedDB.
 - **Backup and restore:** File Explorer can export the virtual drive as a JSON backup (up to 25 MB of original file data per export) and restore a backup, replacing the current virtual drive after confirmation.
