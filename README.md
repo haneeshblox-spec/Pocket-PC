@@ -1,3 +1,12 @@
+## Android app
+
+A native Android WebView wrapper is included in `android/`. It packages the same Pocket PC web app into an installable APK. Every push to `main` runs the Android build workflow and publishes the APK as a GitHub Release asset.
+
+- **Download APK:** [Pocket PC Android releases](https://github.com/haneeshblox-spec/Pocket-PC/releases/tag/android-latest)
+- **Build status:** [Android APK workflow](https://github.com/haneeshblox-spec/Pocket-PC/actions/workflows/android-apk.yml)
+- **Install:** download `Pocket-PC-Android.apk` on Android, open it, and allow installation from your browser/files app if Android asks.
+- The automated output is an **unsigned debug APK** for testing, not a Play Store-signed release.
+
 # Pocket PC 5.0
 
 A mobile-first desktop environment simulation for Android phones and modern browsers. Pocket PC gives you a familiar desktop workspace, app launcher, taskbar, draggable windows and a set of built-in productivity and creative tools.
