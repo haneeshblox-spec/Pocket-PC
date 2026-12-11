@@ -222,3 +222,6 @@
   .pc40-world-clocks span{font-size:20px}
   .pc40-studio-toolbar{align-items:flex-start}
 }
+
+.window-body{font-size:calc(1em * var(--pc40-scale,1))}
+@media(max-width:360px){.pc40-desktop-widget{display:none}}
