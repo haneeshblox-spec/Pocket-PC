@@ -18,6 +18,11 @@ The in-app **Phone-to-PC Guide** walks through these steps. Pocket PC is a deskt
 
 ## Apps and features
 
+- **Desktop Hub:** a start page with a live clock, common app shortcuts, setup guide and keyboard shortcut tips.
+- **Web Studio:** write HTML, CSS and JavaScript in one place, save a starter project locally, and preview it in a sandboxed frame with network access blocked.
+- **Clock:** live local time plus UTC, New York and London clocks.
+- **Workspace 4.0:** full-screen mode, a simple lock screen, window snapping on larger screens, resizable desktop windows, light/midnight themes, display scale, show-desktop control and keyboard shortcuts.
+
 - **Phone-to-PC Guide:** step-by-step setup for installing Pocket PC, landscape mode, pairing peripherals and optional external displays.
 - **Desktop:** wallpaper, desktop shortcuts, app launcher, taskbar, quick settings, brightness control and movable, minimizable, maximizable and closable app windows.
 - **File Explorer / Virtual Drive:** create folders and text files, import files from your device, search the current folder, rename, delete, open and download files. File contents and folders are stored in the browser using IndexedDB.
@@ -39,6 +44,8 @@ The virtual drive is stored in IndexedDB for the current browser and website ori
 Pocket PC is a browser-based desktop simulation, not a replacement for Android, Windows or Linux. Browser security does not permit unrestricted access to the phone's storage, native desktop program execution, or direct hardware control. Importing and exporting files must happen through the browser's file picker and download system. Wi-Fi and Bluetooth quick-setting tiles are visual toggles, not controls for the phone radios. External websites open in a separate browser tab. Code Studio is a lightweight JavaScript sandbox, not a full operating-system shell or secure environment for untrusted code.
 
 ## Roadmap
+
+- Native Android shell and hardware integrations remain separate future work; browser limits still apply.
 
 - Sandboxed HTML/CSS/JS preview projects
 - Window snapping and multi-window workspace improvements
