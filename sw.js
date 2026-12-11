@@ -1,4 +1,4 @@
-const CACHE_NAME = "pocket-pc-shell-v4-20261211";
+const CACHE_NAME = "pocket-pc-shell-v4-20261211b";
 const APP_SHELL = [
   "./",
   "./index.html",
