@@ -1,4 +1,4 @@
-# Pocket PC 3.1
+# Pocket PC 4.0
 
 A mobile-first desktop environment simulation for Android phones and modern browsers. Pocket PC gives you a familiar desktop workspace, app launcher, taskbar, draggable windows and a set of built-in productivity and creative tools.
 
