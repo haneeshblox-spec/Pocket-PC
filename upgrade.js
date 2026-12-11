@@ -209,6 +209,7 @@
     if (previousRender.__pc40Wrapped) return;
     function enhancedRenderWindows() {
       previousRender();
+      bindSettingsInputs();
       const workspace = $(".workspace");
       $$(".window", workspace).forEach((element, index) => {
         const item = state.windows.find(win => win.id === element.dataset.id);
@@ -308,6 +309,11 @@
     }
   }
   function addAppDefinitions() {
+    const terminalRender = apps.terminal.render;
+    apps.terminal.render = () => terminalRender().replace("v3.1", "v4.0");
+    const settingsRender = apps.settings.render;
+    apps.settings.render = () => settingsRender().replace("Version 3.1", "Version 4.0");
+    if (apps.system) { const systemRender = apps.system.render; apps.system.render = () => systemRender().replace("Version 3.1", "Version 4.0"); }
     apps.home = { name:"Desktop Hub", icon:"🏠", render:dashboardUI };
     apps.webstudio = { name:"Web Studio", icon:"🧑‍💻", render:webStudioUI };
     apps.clock = { name:"Clock", icon:"🕒", render:clockUI };
