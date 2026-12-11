@@ -1,4 +1,4 @@
-# Pocket PC 4.0
+# Pocket PC 5.0
 
 A mobile-first desktop environment simulation for Android phones and modern browsers. Pocket PC gives you a familiar desktop workspace, app launcher, taskbar, draggable windows and a set of built-in productivity and creative tools.
 
@@ -21,6 +21,10 @@ The in-app **Phone-to-PC Guide** walks through these steps. Pocket PC is a deskt
 - **Desktop Hub:** a start page with a live clock, common app shortcuts, setup guide and keyboard shortcut tips.
 - **Web Studio:** write HTML, CSS and JavaScript in one place, save a starter project locally, and preview it in a sandboxed frame with network access blocked.
 - **Clock:** live local time plus UTC, New York and London clocks.
+- **Touchpad:** virtual pointer with click, right-click, double-click and scrolling inside Pocket PC.
+- **Task Manager:** view, switch and close Pocket PC windows, plus browser-reported battery and storage hints.
+- **Web Studio improvements:** automatic local saving and export as a standalone HTML file.
+- **Reliability:** window positions stay put when app contents refresh, and Code Studio's worker timeout no longer overwrites completed output.
 - **Workspace 4.0:** full-screen mode, a simple lock screen, window snapping on larger screens, resizable desktop windows, light/midnight themes, display scale, show-desktop control and keyboard shortcuts.
 
 - **Phone-to-PC Guide:** step-by-step setup for installing Pocket PC, landscape mode, pairing peripherals and optional external displays.
