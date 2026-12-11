@@ -1,0 +1,62 @@
+name: Build Pocket PC Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Package Pocket PC web app into Android assets
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html app.js upgrade.js upgrade5.js styles.css manifest.webmanifest icon.svg README.md android/app/src/main/assets/www/
+          cp sw.js android/app/src/main/assets/www/
+
+      - name: Build debug APK
+        run: gradle --no-daemon -p android assembleDebug
+
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Pocket-PC-Android.apk
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pocket-PC-Android-APK
+          path: Pocket-PC-Android.apk
+          retention-days: 30
+
+      - name: Publish latest APK to GitHub Releases
+        uses: ncipollo/release-action@v1
+        with:
+          tag: android-latest
+          name: Pocket PC Android APK
+          body: |
+            Latest automatically built Pocket PC Android app.
+            Download Pocket-PC-Android.apk and install it on an Android phone.
+            This is an unsigned debug APK. Android may ask you to allow installs from this source.
+          artifacts: Pocket-PC-Android.apk
+          allowUpdates: true
+          replacesArtifacts: true
+          makeLatest: true
+          token: ${{ secrets.GITHUB_TOKEN }}
