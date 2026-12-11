@@ -104,3 +104,121 @@
 .pp-guide-bottom{background:#f7f9ff}
 .pp-guide-bottom .ui-btn{margin-top:12px}
 @media(max-width:520px){.pp-guide-hero{align-items:flex-start;padding:13px}.pp-guide-icon{width:46px;height:46px;font-size:25px}.pp-guide-hero h2{font-size:16px}}
+
+/* Pocket PC 4.0 — desktop, windows and app layouts */
+.workspace #windows{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+.workspace #windows .window{pointer-events:auto;resize:both;min-width:280px;min-height:220px;transform:translate(-50%,-50%);transition:box-shadow .16s,border-radius .16s}
+.window-head{touch-action:none;cursor:grab}
+.window-head:active{cursor:grabbing}
+.window-controls .pc40-snap-control{background:#d8deea;color:#34415b;font-size:13px}
+.window.pc40-snap-left{left:0!important;top:0!important;width:50%!important;height:100%!important;max-height:none!important;transform:none!important;border-radius:13px!important}
+.window.pc40-snap-right{left:50%!important;top:0!important;width:50%!important;height:100%!important;max-height:none!important;transform:none!important;border-radius:13px!important}
+.pc40-status{font-size:10px;color:#c8d7f5;white-space:nowrap}
+#pc40LockButton,#pc40Fullscreen,#pc40ShowDesktop{background:#ffffff10!important;border:1px solid #ffffff16!important;border-radius:9px!important;width:32px;height:31px;font-size:16px!important}
+#pc40ShowDesktop{margin-right:5px}
+.pc40-demo-note{margin:12px 0 0;padding:9px 10px;border-radius:9px;background:#ffffff0b;color:#acbad0;font-size:10px;line-height:1.5}
+.desktop{filter:brightness(var(--pc40-brightness,1));}
+.desktop[data-pc40-dim="true"]{background-color:#070b13}
+.desktop[data-pc40-dim="true"] .workspace{filter:saturate(.78)}
+.desktop[data-pc40-theme="light"]{background:radial-gradient(ellipse at 70% 10%,#d9e5ff,transparent 42%),linear-gradient(135deg,#edf3ff,#dce6f7 60%,#e8eefe)!important;color:#1d2b45}
+.desktop[data-pc40-theme="light"] .topbar,.desktop[data-pc40-theme="light"] .taskbar{background:#f6f8ffdb;color:#253654;border-color:#b8c6dd}
+.desktop[data-pc40-theme="light"] .topbar button,.desktop[data-pc40-theme="light"] .tray button{color:#253654}
+.desktop[data-pc40-theme="light"] .desktop-icons button{color:#1d2b45;text-shadow:0 1px 3px #fff}
+.desktop[data-pc40-theme="light"] .panel{background:#f7f9fff2;border-color:#cbd5e6;color:#1d2b45}
+.desktop[data-pc40-theme="light"] .panel input:not([type=range]){background:#fff;color:#1d2b45;border-color:#d4dceb}
+.desktop[data-pc40-theme="light"] .app-grid button,.desktop[data-pc40-theme="light"] .quick-grid button{background:#e8eef9;color:#253654;border-color:#d4deee}
+.desktop[data-pc40-theme="light"] .pc40-desktop-widget{background:#f8faffd9;color:#223452;border-color:#cbd7e8}
+.pc40-desktop-widget{position:absolute;right:22px;top:20px;z-index:2;width:min(230px,35vw);display:flex;flex-direction:column;gap:5px;padding:17px;border:1px solid #ffffff27;border-radius:17px;background:#0c1934a8;backdrop-filter:blur(24px);box-shadow:0 12px 38px #02081725}
+.pc40-desktop-widget .pc40-eyebrow{font-size:9px;letter-spacing:1.6px;color:#b8c9ed;font-weight:800}
+.pc40-desktop-widget b{font-size:34px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.pc40-desktop-widget small{font-size:11px;color:#c1cde2}
+.pc40-desktop-widget button{align-self:flex-start;margin-top:6px;padding:7px 10px;border-radius:9px;background:#ffffff16;color:inherit;font-size:10px}
+.pc40-lock-screen{position:absolute;z-index:120;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 15%,#536caa,#10182b 65%,#080d17);backdrop-filter:blur(24px)}
+.pc40-lock-card{display:flex;flex-direction:column;align-items:center;text-align:center;color:#f5f7ff}
+.pc40-lock-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:19px;background:linear-gradient(135deg,#b5d0ff,#8d8cff);color:#182547;font-weight:900;font-size:34px;margin-bottom:15px}
+.pc40-lock-card>span{font-size:10px;letter-spacing:2px;color:#b9c8e2}
+.pc40-lock-card strong{font-size:clamp(46px,12vw,76px);letter-spacing:-3px;margin-top:15px;font-variant-numeric:tabular-nums}
+.pc40-lock-card small{font-size:12px;color:#cad5e8}
+.pc40-lock-card p{font-size:12px;color:#aebbd0;margin:23px 0}
+.pc40-lock-card button{padding:12px 18px}
+.pc40-home{display:flex;flex-direction:column;gap:14px;max-width:900px;margin:0 auto}
+.pc40-home-hero{position:relative;padding:20px;border-radius:17px;background:linear-gradient(125deg,#e9efff,#f2edff);color:#1d2b45;min-height:130px}
+.pc40-eyebrow{font-size:9px;font-weight:850;letter-spacing:1.6px;color:#6078bd}
+.pc40-home-hero h2{font-size:24px;margin:7px 0 3px;letter-spacing:-.5px}
+.pc40-home-hero p{font-size:12px;color:#647087;margin:0}
+.pc40-home-clock{position:absolute;right:20px;top:20px;font-size:32px;font-weight:800;color:#536fe0;font-variant-numeric:tabular-nums}
+#pc40HomeDate{display:block;color:#6b7890;font-size:11px;margin-top:14px}
+.pc40-home h3,.pc40-clock-app h3{font-size:14px;color:#2b3850;margin:3px 0 0}
+.pc40-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pc40-home-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:13px!important;min-width:0;background:#fff!important;border:1px solid #e0e6f0!important;border-radius:13px!important}
+.pc40-home-grid button span{font-size:21px}
+.pc40-home-grid button b{font-size:12px;color:#293650}
+.pc40-home-grid button small{font-size:10px;color:#718097}
+.pc40-home-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pc40-home-bottom>div{padding:13px;border-radius:13px;background:#f6f8fc;border:1px solid #e2e7f0}
+.pc40-home-bottom b{font-size:12px;color:#2c3b55}
+.pc40-home-bottom p{font-size:11px;line-height:1.55;color:#66748c}
+.pc40-home-bottom button{font-size:11px}
+.pc40-shortcuts{font-size:10px;color:#728096;margin:0}
+.pc40-shortcuts kbd{padding:2px 5px;border:1px solid #d7deea;border-radius:5px;background:#f7f9fc;color:#36445c}
+.pc40-clock-app{display:flex;flex-direction:column;gap:15px}
+.pc40-clock-face{padding:26px 12px;text-align:center;border-radius:17px;background:linear-gradient(130deg,#192d53,#394b82);color:white}
+.pc40-clock-face span{display:block;font-size:clamp(44px,12vw,72px);letter-spacing:-2px;font-weight:800;font-variant-numeric:tabular-nums}
+.pc40-clock-face small{display:block;font-size:11px;color:#d0dcf3;margin-top:7px}
+.pc40-world-clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pc40-world-clocks>div{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid #e2e7f0;border-radius:12px;background:#fff}
+.pc40-world-clocks b{font-size:11px;color:#52617a}
+.pc40-world-clocks span{font-size:24px;font-weight:750;color:#263550;font-variant-numeric:tabular-nums}
+.pc40-world-clocks small{font-size:9px;color:#8792a5}
+.pc40-settings{display:flex;flex-direction:column;gap:11px}
+.pc40-setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #e1e6ef;border-radius:12px;background:#fff}
+.pc40-setting-row>div:first-child{display:flex;flex-direction:column;gap:4px}
+.pc40-setting-row b{font-size:12px;color:#293650}
+.pc40-setting-row small{font-size:10px;color:#7a879b}
+.pc40-setting-row select{max-width:112px;padding:8px;border:1px solid #d6deeb;border-radius:8px;background:#f7f9fc;color:#263550}
+.pc40-theme-buttons{display:flex;gap:5px}
+.pc40-theme-buttons button{font-size:10px;padding:7px 9px}
+.pc40-theme-buttons button.active{background:#536fe0!important;color:#fff!important}
+.pc40-webstudio{display:flex;flex-direction:column;gap:10px;min-height:100%}
+.pc40-studio-toolbar{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.pc40-studio-toolbar>div:first-child{display:flex;flex-direction:column;gap:3px}
+.pc40-studio-toolbar b{font-size:13px}
+.pc40-studio-toolbar small,.pc40-preview-head span{font-size:10px;color:#7b879a}
+.pc40-studio-toolbar>div:last-child{display:flex;gap:5px;flex-wrap:wrap}
+.pc40-studio-toolbar button{font-size:10px;padding:8px 10px}
+.pc40-code-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc40-code-fields label{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:750;color:#5a6880;min-width:0}
+.pc40-code-fields textarea{width:100%;height:190px;min-height:130px;resize:vertical;padding:9px;border:1px solid #dbe1eb;border-radius:9px;background:#101a2d;color:#e2eaff;font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.pc40-preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc40-preview-head b{font-size:11px;color:#34425a}
+#pc40Preview{display:block;width:100%;height:260px;border:1px solid #dbe1eb;border-radius:10px;background:white}
+.pc40-webstudio>.muted{font-size:10px}
+@media(max-width:700px){
+  .pc40-status{display:none}
+  #pc40LockButton,#pc40Fullscreen{width:29px;height:29px}
+  .window-controls .pc40-snap-control{display:none}
+  .window:not(.maximized){resize:none}
+  .window.pc40-snap-left,.window.pc40-snap-right{left:2vw!important;top:5px!important;width:96vw!important;height:calc(100% - 10px)!important;transform:none!important}
+  .pc40-desktop-widget{right:10px;top:10px;width:140px;padding:11px}
+  .pc40-desktop-widget b{font-size:25px}
+  .pc40-desktop-widget button{font-size:9px}
+  .pc40-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc40-home-bottom{grid-template-columns:1fr}
+  .pc40-home-clock{position:static;font-size:27px;margin-top:10px}
+  .pc40-home-hero{min-height:0}
+  .pc40-code-fields{grid-template-columns:1fr}
+  .pc40-code-fields textarea{height:120px}
+  #pc40Preview{height:230px}
+  .pc40-setting-row{align-items:flex-start;flex-direction:column}
+  .pc40-theme-buttons{width:100%}
+  .pc40-theme-buttons button{flex:1}
+}
+@media(max-width:430px){
+  .pc40-desktop-widget{width:118px;right:8px;top:8px;padding:9px}
+  .pc40-desktop-widget .pc40-eyebrow{font-size:8px}
+  .pc40-desktop-widget b{font-size:22px}
+  .pc40-desktop-widget small{font-size:9px}
+  .pc40-desktop-widget button{font-size:8px;padding:6px}
+  .pc40-world-clocks span{font-size:20px}
+  .pc40-studio-toolbar{align-items:flex-start}
+}
