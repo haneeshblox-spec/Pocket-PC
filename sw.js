@@ -1,9 +1,10 @@
-const CACHE_NAME = "pocket-pc-shell-v3-1-20261210";
+const CACHE_NAME = "pocket-pc-shell-v4-20261211";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./upgrade.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
